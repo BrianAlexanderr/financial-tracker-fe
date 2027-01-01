@@ -123,10 +123,6 @@ async function submit() {
           </li>
         </ul>
       </div>
-
-      <p class="relative mt-10 text-xs leading-relaxed text-cream/40">
-        Versi demo front-end · data dummy tersimpan di memori dan direset saat halaman dimuat ulang.
-      </p>
     </aside>
 
     <main class="flex min-h-dvh flex-col px-5 py-6 sm:px-8 lg:px-12">

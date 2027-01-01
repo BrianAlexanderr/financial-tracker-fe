@@ -12,10 +12,13 @@ export class ApiError extends Error {
   }
 }
 
+const rawBaseUrl = import.meta.env.VITE_API_URL?.trim() || 'http://localhost:3000/api'
+const baseURL = rawBaseUrl.replace(/\/+$/, '')
+
 const client = axios.create({
-  baseURL: import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api',
+  baseURL,
   withCredentials: true,
-  timeout: 10_000,
+  timeout: Number(import.meta.env.VITE_API_TIMEOUT_MS) || 10_000,
 })
 
 let unauthorizedHandler: (() => void) | undefined

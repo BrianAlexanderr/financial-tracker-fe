@@ -33,3 +33,4 @@ next-env.d.ts
 /.idea/modules.xml
 /.idea/vcs.xml
 /.idea/fintrack-system-fe.iml
+/.idea/jsonSchemas.xml
