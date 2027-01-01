@@ -1,6 +1,7 @@
+
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
-import {useUiStore} from "@/stores/ui.ts";
+import { useUiStore } from '@/stores/ui.ts'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -36,7 +37,10 @@ const router = createRouter({
         },
       ],
     },
-    { path: '/:pathMatch(.*)*', redirect: '/' },
+    {
+      path: '/:pathMatch(.*)*',
+      redirect: '/',
+    },
   ],
 })
 
@@ -44,45 +48,58 @@ router.beforeEach(async (to) => {
   const auth = useAuthStore()
   const ui = useUiStore()
 
-  if (to.name === 'login' || to.meta.public) {
+  // 1. Restore authentication from the existing backend session.
+  if (!auth.initialized) {
+    try {
+      await auth.restore()
+    } catch {
+      ui.notify({
+        title: 'Server tidak tersedia',
+        message: 'Gagal memverifikasi sesi. Silakan coba kembali.',
+        tone: 'danger',
+      })
+
+      return false
+    }
+  }
+
+  // 2. Handle public routes.
+  if (to.meta.public) {
     if (to.name === 'login' && auth.isAuthenticated) {
       return { name: 'dashboard' }
     }
+
     return true
   }
 
-  try {
-    await auth.restore()
-  } catch (err) {
-    if (!to.meta.public) {
-      ui.notify({
-        title: 'Sesi gagal dipulihkan',
-        message: 'Silakan login kembali.',
-        tone: 'danger',
-      })
-      return { name: 'login', query: to.fullPath && to.fullPath !== '/' ? { redirect: to.fullPath } : {} }
-    }
-  }
-
-  if (!to.meta.public && !auth.isAuthenticated) {
+  // 3. Protect authenticated routes.
+  if (!auth.isAuthenticated) {
     ui.notify({
       title: 'Akses ditolak',
       message: 'Silakan login terlebih dahulu.',
       tone: 'danger',
     })
-    return { name: 'login', query: to.fullPath && to.fullPath !== '/' ? { redirect: to.fullPath } : {} }
-  }
 
-  if (to.name === 'login' && auth.isAuthenticated) {
-    return { name: 'dashboard' }
+    return {
+      name: 'login',
+      query: to.fullPath !== '/'
+          ? { redirect: to.fullPath }
+          : {},
+    }
   }
 
   return true
 })
 
 router.afterEach((to) => {
-  const title = typeof to.meta.title === 'string' ? to.meta.title : null
-  document.title = title ? `${title} · Rinci` : 'Rinci — Pencatat Keuangan Pribadi'
+  const title =
+      typeof to.meta.title === 'string'
+          ? to.meta.title
+          : null
+
+  document.title = title
+      ? `${title} · Rinci`
+      : 'Rinci — Pencatat Keuangan Pribadi'
 })
 
 export default router
