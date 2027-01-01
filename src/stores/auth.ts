@@ -1,10 +1,12 @@
-import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
-import type { User } from '@/types'
-import { ApiError, onUnauthorized } from '@/lib/api'
-import { authService } from '@/service/auth.service'
-import { useCategoriesStore } from '@/stores/categories'
-import { useTransactionsStore } from '@/stores/transactions'
+import {defineStore} from 'pinia'
+import {computed, ref} from 'vue'
+import type {User} from '@/types'
+import {ApiError, onUnauthorized} from '@/lib/api'
+import {authService} from '@/service/auth.service'
+import {useCategoriesStore} from '@/stores/categories'
+import {useTransactionsStore} from '@/stores/transactions'
+import {useUiStore} from "@/stores/ui.ts";
+import router from "@/router";
 
 export interface AuthResult {
   ok: boolean
@@ -46,12 +48,55 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
 
+  let handlingUnauthorized = false
+
   function clearSession() {
     user.value = null
+    useCategoriesStore().clear()
     useTransactionsStore().clear()
+    restoring = null
   }
 
-  onUnauthorized(clearSession)
+  function kickToLogin() {
+    clearSession()
+
+    if (handlingUnauthorized) return
+    handlingUnauthorized = true
+
+    const current = router.currentRoute.value
+    const isAlreadyOnLogin = current.name === 'login'
+
+    if (!current.meta.public && !isAlreadyOnLogin) {
+      useUiStore().notify({
+        title: 'Sesi berakhir',
+        message: 'Silakan login kembali.',
+        tone: 'danger',
+      })
+      void router
+          .replace({
+            name: 'login',
+            query: current.fullPath && current.fullPath !== '/' ? { redirect: current.fullPath } : {},
+          })
+          .finally(() => {
+            handlingUnauthorized = false
+          })
+    } else {
+      handlingUnauthorized = false
+    }
+  }
+
+  async function verifySession(): Promise<void> {
+    if (!user.value) return
+    try {
+      user.value = await authService.me()
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        kickToLogin()
+      }
+    }
+  }
+
+  onUnauthorized(kickToLogin)
 
   async function submit(action: () => Promise<void>): Promise<AuthResult> {
     isSubmitting.value = true
@@ -111,5 +156,6 @@ export const useAuthStore = defineStore('auth', () => {
     register,
     restore,
     logout,
+    verifySession
   }
 })

@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import {useUiStore} from "@/stores/ui.ts";
 
 const router = createRouter({
   history: createWebHistory(),
@@ -41,15 +42,34 @@ const router = createRouter({
 
 router.beforeEach(async (to) => {
   const auth = useAuthStore()
+  const ui = useUiStore()
 
-  await auth.restore()
+  try {
+    await auth.restore()
+  } catch (err) {
+    if (!to.meta.public) {
+      ui.notify({
+        title: 'Sesi gagal dipulihkan',
+        message: 'Silakan login kembali.',
+        tone: 'danger',
+      })
+      return { name: 'login', query: to.fullPath && to.fullPath !== '/' ? { redirect: to.fullPath } : {} }
+    }
+  }
 
   if (!to.meta.public && !auth.isAuthenticated) {
+    ui.notify({
+      title: 'Akses ditolak',
+      message: 'Silakan login terlebih dahulu.',
+      tone: 'danger',
+    })
     return { name: 'login', query: to.fullPath && to.fullPath !== '/' ? { redirect: to.fullPath } : {} }
   }
+
   if (to.name === 'login' && auth.isAuthenticated) {
     return { name: 'dashboard' }
   }
+
   return true
 })
 

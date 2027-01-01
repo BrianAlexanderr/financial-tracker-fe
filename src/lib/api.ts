@@ -26,6 +26,11 @@ export function onUnauthorized(handler: () => void) {
   unauthorizedHandler = handler
 }
 
+let forbiddenHandler: ((error: ApiError) => void) | undefined
+export function onForbidden(handler: (error: ApiError) => void) {
+  forbiddenHandler = handler
+}
+
 function toApiError(error: unknown): ApiError {
   if (!(error instanceof AxiosError) || !error.response) {
     return new ApiError('Tidak dapat terhubung ke server. Coba lagi.')
@@ -45,7 +50,12 @@ async function request<T>(config: AxiosRequestConfig): Promise<T> {
     return response.data
   } catch (error) {
     const apiError = toApiError(error)
-    if (apiError.code === 'UNAUTHORIZED') unauthorizedHandler?.()
+    if (apiError.code === 'UNAUTHORIZED' || apiError.status === 401) {
+      unauthorizedHandler?.()
+    }
+    if (apiError.status === 403 || apiError.code === 'FORBIDDEN') {
+      forbiddenHandler?.(apiError)
+    }
     throw apiError
   }
 }
