@@ -33,8 +33,11 @@ onForbidden((error) => {
 
 function checkSessionOnReturn() {
     if (document.visibilityState !== 'visible') return
+
     const current = router.currentRoute.value
-    if (current.meta.public || !auth.isAuthenticated) return
+    if (current.name === 'login' || current.meta.public || !auth.isAuthenticated) {
+        return
+    }
 
     const now = Date.now()
     if (now - lastCheck < MIN_CHECK_GAP_MS) return

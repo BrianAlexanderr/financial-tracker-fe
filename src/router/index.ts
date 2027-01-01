@@ -44,6 +44,13 @@ router.beforeEach(async (to) => {
   const auth = useAuthStore()
   const ui = useUiStore()
 
+  if (to.name === 'login' || to.meta.public) {
+    if (to.name === 'login' && auth.isAuthenticated) {
+      return { name: 'dashboard' }
+    }
+    return true
+  }
+
   try {
     await auth.restore()
   } catch (err) {

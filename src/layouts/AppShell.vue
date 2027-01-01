@@ -104,9 +104,6 @@ async function logout() {
             <LogOut :size="17" />
           </button>
         </div>
-        <p class="mt-2 px-1 text-[11px] leading-relaxed text-cream/40">
-          Mode demo · data dummy tersimpan di memori.
-        </p>
       </div>
     </aside>
 
@@ -180,19 +177,3 @@ async function logout() {
     <TransactionFormModal />
   </div>
 </template>
-
-<style scoped>
-.page-enter-active,
-.page-leave-active {
-  transition:
-    opacity 0.16s ease,
-    transform 0.16s ease;
-}
-.page-enter-from {
-  opacity: 0;
-  transform: translateY(6px);
-}
-.page-leave-to {
-  opacity: 0;
-}
-</style>

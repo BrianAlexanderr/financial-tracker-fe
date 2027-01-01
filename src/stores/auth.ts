@@ -86,7 +86,9 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function verifySession(): Promise<void> {
-    if (!user.value) return
+    const current = router.currentRoute.value
+    if (current.name === 'login' || current.meta.public || !user.value) return
+
     try {
       user.value = await authService.me()
     } catch (error) {
