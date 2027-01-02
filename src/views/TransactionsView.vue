@@ -26,8 +26,14 @@ const ui = useUiStore()
 const transactions = useTransactionsStore()
 const categories = useCategoriesStore()
 
+const isReady = ref(false)
+
 async function loadTransactionsData() {
-  await Promise.allSettled([categories.fetchAll(), transactions.fetchAll()])
+  try {
+    await Promise.allSettled([categories.fetchAll(), transactions.fetchAll()])
+  } finally {
+    isReady.value = true
+  }
 }
 
 onMounted(() => {
@@ -197,7 +203,7 @@ function exportCsv() {
 </script>
 
 <template>
-  <div>
+  <div v-if="isReady">
     <div class="mb-4 flex items-center justify-between gap-3 lg:hidden">
       <p class="eyebrow text-muted">Periode</p>
       <MonthSwitcher />
