@@ -69,10 +69,12 @@ async function loadCategories() {
   }
 }
 
+async function loadCategoriesData() {
+  await Promise.allSettled([loadCategories(), transactions.fetchAll()])
+}
+
 onMounted(() => {
-  if (!categories.loading && categories.items.length === 0) {
-    void loadCategories()
-  }
+  void loadCategoriesData()
 })
 
 const formOpen = ref(false)

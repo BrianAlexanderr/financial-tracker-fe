@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { ChevronDown, Download, Pencil, Plus, ReceiptText, RotateCcw, Search, Trash2 } from 'lucide-vue-next'
 import MonthSwitcher from '@/components/ui/MonthSwitcher.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
@@ -25,6 +25,14 @@ const PAGE_SIZE = 12
 const ui = useUiStore()
 const transactions = useTransactionsStore()
 const categories = useCategoriesStore()
+
+async function loadTransactionsData() {
+  await Promise.allSettled([categories.fetchAll(), transactions.fetchAll()])
+}
+
+onMounted(() => {
+  void loadTransactionsData()
+})
 
 const month = computed(() => ui.activeMonth)
 const label = computed(() => monthLabel(month.value))

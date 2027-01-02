@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { ArrowDownLeft, ArrowRight, ArrowUpRight, Plus, ReceiptText, Wallet } from 'lucide-vue-next'
 import DeltaBadge from '@/components/dashboard/DeltaBadge.vue'
 import DailyCashflowChart from '@/components/charts/DailyCashflowChart.vue'
@@ -25,6 +25,14 @@ import { OTHER_SLICE_COLOR } from '@/lib/chartTheme'
 const ui = useUiStore()
 const transactions = useTransactionsStore()
 const categories = useCategoriesStore()
+
+async function loadDashboardData() {
+  await Promise.allSettled([categories.fetchAll(), transactions.fetchAll()])
+}
+
+onMounted(() => {
+  void loadDashboardData()
+})
 
 const FALLBACK_COLOR = '#8b948f'
 
