@@ -6,6 +6,7 @@ import { buildMonthSummary } from '@/lib/summary'
 import { ApiError } from '@/lib/api'
 import { transactionService } from '@/service/transaction.service'
 import { useCategoriesStore } from '@/stores/categories'
+import { useLoadingStore } from '@/stores/loading'
 
 const MAX_AMOUNT = 999_999_999_999
 const MAX_DESCRIPTION = 80
@@ -43,6 +44,8 @@ export const useTransactionsStore = defineStore('transactions', () => {
   })
 
   async function fetchAll(): Promise<void> {
+    const loadingStore = useLoadingStore()
+    loadingStore.start('Memuat transaksi…')
     const current = ++generation
     isLoading.value = true
     loadError.value = null
@@ -54,6 +57,7 @@ export const useTransactionsStore = defineStore('transactions', () => {
       if (current === generation) loadError.value = error.message
     } finally {
       if (current === generation) isLoading.value = false
+      loadingStore.stop()
     }
   }
 

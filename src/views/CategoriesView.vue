@@ -69,10 +69,18 @@ async function loadCategories() {
   }
 }
 
-onMounted(() => {
-  if (!categories.loading && categories.items.length === 0) {
-    void loadCategories()
+const isReady = ref(false)
+
+async function loadCategoriesData() {
+  try {
+    await Promise.allSettled([loadCategories(), transactions.fetchAll()])
+  } finally {
+    isReady.value = true
   }
+}
+
+onMounted(() => {
+  void loadCategoriesData()
 })
 
 const formOpen = ref(false)
@@ -208,7 +216,7 @@ async function confirmDelete() {
 </script>
 
 <template>
-  <div>
+  <div v-if="isReady">
     <div class="animate-rise mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <p class="max-w-2xl text-[13px] leading-relaxed text-muted">
         Kategori bawaan bisa diubah namanya, diganti warnanya, atau diarsipkan. Kategori yang masih dipakai
@@ -231,16 +239,7 @@ async function confirmDelete() {
       </button>
     </div>
 
-    <div v-if="categories.loading && categories.items.length === 0" class="grid gap-3 lg:grid-cols-2">
-      <section v-for="n in 2" :key="n" class="card p-5">
-        <div class="h-5 w-32 animate-pulse rounded bg-paper" />
-        <div class="mt-4 space-y-3">
-          <div v-for="row in 3" :key="row" class="h-11 animate-pulse rounded-xl bg-paper" />
-        </div>
-      </section>
-    </div>
-
-    <div v-else class="grid items-start gap-3 lg:grid-cols-2">
+    <div class="grid items-start gap-3 lg:grid-cols-2">
       <section
           v-for="(panel, index) in panels"
           :key="panel.type"

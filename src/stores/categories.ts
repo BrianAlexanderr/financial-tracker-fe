@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import type { ActionResult, Category, CategoryDraft, TxType } from '@/types'
 import { seedCategories } from '@/lib/seed'
 import { useTransactionsStore } from '@/stores/transactions'
+import { useLoadingStore } from '@/stores/loading'
 import { categoriesService } from '@/service/categories.service'
 import { ApiError } from '@/lib/api'
 
@@ -49,6 +50,8 @@ export const useCategoriesStore = defineStore('categories', () => {
   }
 
   async function fetchAll(): Promise<void> {
+    const loadingStore = useLoadingStore()
+    loadingStore.start('Memuat kategori…')
     loading.value = true
     error.value = null
     try {
@@ -58,6 +61,7 @@ export const useCategoriesStore = defineStore('categories', () => {
       throw err
     } finally {
       loading.value = false
+      loadingStore.stop()
     }
   }
 
